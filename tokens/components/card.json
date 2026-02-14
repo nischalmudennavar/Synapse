@@ -1,0 +1,10 @@
+{
+  "component": {
+    "card": {
+      "background": { "$value": "{semantic.color.surface}" },
+      "border": { "$value": "1px solid {color.dark.100}" },
+      "radius": { "$value": "8px" },
+      "shadow": { "$value": "0 4px 20px rgba(0, 243, 255, 0.2)" }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "scale": {
+    "blue": {
+      "500": {
+        "$value": "#3b82f6",
+        "$type": "color"
+      }
+    },
+    "gray": {
+      "100": {
+        "$value": "#f3f4f6",
+        "$type": "color"
+      }
+    }
+  }
+}

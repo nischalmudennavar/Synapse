@@ -1,0 +1,7 @@
+:root {
+
+  /* COMPONENT */
+  --component-button-primary-padding: 12px 24px;
+  --component-card-radius: 8px;
+  --component-card-shadow: 0 4px 20px rgba(0, 243, 255, 0.2);
+}

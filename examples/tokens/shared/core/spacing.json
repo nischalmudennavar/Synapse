@@ -1,0 +1,6 @@
+{
+  "spacing": {
+    "small": { "value": "8px", "type": "spacing" },
+    "medium": { "value": "16px", "type": "spacing" }
+  }
+}

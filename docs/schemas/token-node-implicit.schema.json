@@ -1,0 +1,7 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://synapse.dev/schemas/token-node-implicit.schema.json",
+  "title": "Implicit Primitive Token",
+  "type": ["string", "number"],
+  "description": "A direct value definition without metadata wrappers."
+}

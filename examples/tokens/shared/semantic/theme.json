@@ -1,0 +1,11 @@
+{
+  "action": {
+    "primary": {
+      "bg": { "$value": "{scale.blue.500}" },
+      "text": { "$value": "#ffffff" }
+    }
+  },
+  "surface": {
+    "default": { "$value": "{scale.gray.100}" }
+  }
+}

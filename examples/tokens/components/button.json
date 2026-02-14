@@ -1,0 +1,8 @@
+{
+  "button": {
+    "primary": {
+      "padding": "{spacing.medium}",
+      "radius": "4px"
+    }
+  }
+}

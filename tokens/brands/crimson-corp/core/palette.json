@@ -1,0 +1,22 @@
+{
+  "color": {
+    "crimson": {
+      "light": { "$value": "#dc2626", "$type": "color" },
+      "base": { "$value": "#991b1b", "$type": "color" },
+      "dark": { "$value": "#7f1d1d", "$type": "color" }
+    },
+    "parchment": {
+      "100": { "$value": "#fefce8", "$type": "color" },
+      "200": { "$value": "#fef9c3", "$type": "color" },
+      "300": { "$value": "#fde047", "$type": "color" }
+    },
+    "slate": {
+      "800": { "$value": "#1e293b", "$type": "color" },
+      "900": { "$value": "#0f172a", "$type": "color" }
+    }
+  },
+  "spacing": {
+    "elegant": { "$value": "1.5rem", "$type": "dimension" },
+    "tight": { "$value": "0.25rem", "$type": "dimension" }
+  }
+}

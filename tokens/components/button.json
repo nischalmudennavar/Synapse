@@ -1,0 +1,15 @@
+{
+  "component": {
+    "button": {
+      "primary": {
+        "background": { "$value": "{semantic.color.accent}" },
+        "text": { "$value": "{semantic.color.background}" },
+        "padding": { "$value": "12px 24px" }
+      },
+      "secondary": {
+        "border": { "$value": "1px solid {semantic.color.accent}" },
+        "text": { "$value": "{semantic.color.accent}" }
+      }
+    }
+  }
+}
