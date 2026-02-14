@@ -1,7 +1,7 @@
 # Synapse: Low Level Design & Implementation Context
 
-**Date:** February 5, 2026
-**Version:** 0.5.0 (Enhanced Normalization & Tier Inference)
+**Date:** February 14, 2026
+**Version:** 1.0.0 (Production Ready - Multi-Brand Orchestration)
 
 ## 0. Project Summary
 
@@ -12,9 +12,10 @@ Synapse is a specialized Design Token Orchestrator bridging design systems and e
 Synapse is a developer-centric Design Token Orchestrator. It compiles platform-agnostic JSON tokens into production-ready CSS artifacts. It is designed to enforce strict architectural hierarchy (Shared -> Core -> Semantic -> Component) and supports modern workflows like **Tailwind CSS v4** out of the box.
 
 **Core Philosophy:**
-*   **Compiler Architecture:** Ingest $\rightarrow$ Normalize $\rightarrow$ Graph $\rightarrow$ Resolve $\rightarrow$ Generate.
+*   **Compiler Architecture:** Ingest $\rightarrow$ Normalize $\rightarrow$ Graph $\rightarrow$ Resolve $\rightarrow$ Generate.     
 *   **Zero-Runtime:** Generates standard, static CSS/JSON artifacts.
 *   **Separation of Concerns:** Component structure is shared; Brand themes are distinct.
+*   **Multi-Brand Native:** Built from the ground up to handle multiple brand overrides within a single repository.
 
 ## 2. Architecture
 
@@ -27,22 +28,22 @@ flowchart TD
     Input[Raw JSON Files] --> Ingest[Ingestion & Normalization]
     Ingest --> Validate[Zod Validation]
     Validate --> Graph[Dependency Graph]
-    
+
     subgraph The Brain
         Graph --> Cycle[Cycle Detection]
         Cycle --> Hierarchy[Hierarchy Enforcement]
         Hierarchy --> Sort[Topological Sort]
         Sort --> Resolve[Alias Resolution]
     end
-    
+
     Resolve --> Split{Pipeline Split}
-    
+
     Split -->|Filter: Component| Struct[Structural Pipeline]
     Split -->|Filter: Core/Semantic| Theme[Thematic Pipeline]
-    
+
     Struct --> GenCSS1[Generator]
     Theme --> GenCSS2[Generator]
-    
+
     GenCSS1 --> File1[_generated/components/index.css]
     GenCSS2 --> File2[_generated/brands/{brand}/theme.css]
 ```
@@ -55,7 +56,7 @@ flowchart TD
         *   **Legacy**: `{"value": "#fff", "type": "color"}`
         *   **Implicit Primitive**: `{"blue": "#00f"}` (Type inferred via `src/core/infer.ts`)
     *   **Recursive Flattening**: Nested objects are flattened into dot-notation IDs (e.g., `color.primary.500`).
-    *   **Tier Inference (`src/adapters/local-file.ts`)**: Tiers are strictly determined by the file path relative to `tokens/`.
+    *   **Tier Inference (`src/adapters/local-file.ts`)**: Tiers are strictly determined by the file path relative to `tokens/`.    
         *   `shared` brand is default.
         *   Path contains `core` $\rightarrow$ Tier: `core`
         *   Path contains `semantic` $\rightarrow$ Tier: `semantic`
@@ -73,13 +74,14 @@ flowchart TD
     *   **Hierarchy Check**: Enforces `TIER_RANK`:
         *   Shared (0) -> Core (1) -> Semantic (2) -> Component (3)
         *   **Rule**: A token at Rank $N$ cannot depend on a token at Rank $M$ where $M > N$. (e.g., Core cannot depend on Component).
-    *   **Resolution**: Uses Kahn's Algorithm (Topological Sort) to resolve aliases (`{color.slate.500}` $\rightarrow$ `#64748b`).
+    *   **Resolution**: Uses Kahn's Algorithm (Topological Sort) to resolve aliases (`{color.slate.500}` $\rightarrow$ `#64748b`).  
 
 4.  **Generation (`src/generators/css.ts`)**:
     *   **Consolidated Logic**: Handles both standard CSS and Tailwind v4 outputs.
     *   **Tailwind Mapping**: Intelligent renaming for `@theme` block:
         *   `--semantic-color-primary` $\rightarrow$ `--color-primary`
         *   `--core-spacing-4` $\rightarrow$ `--spacing-4`
+    *   **Restoration**: Automatically restores aliased variables (e.g., `var(--core-blue-500)`) in generated CSS to maintain theme-ability.
 
 ## 3. The Atomic Compilation Pipelines
 
@@ -107,7 +109,7 @@ Synapse runs two distinct pipelines during a build to optimize for multi-brand s
 *   **`infer.ts`**: The "Guesser". Infers types (color, dimension) from values when not explicitly provided.
 
 ### 4.2 CLI (`src/cli/`)
-*   **`commands.ts`**: Orchestrates the build. Supports flags: `--format`, `--color-format`, `--dimension-unit`.
+*   **`commands.ts`**: Orchestrates the build. Supports flags: `--format`, `--color-format`, `--dimension-unit`, `--brands`.
 *   **`menu.ts`**: Interactive TUI for user-friendly configuration.
 
 ## 5. Directory Structure (Output)
@@ -138,6 +140,13 @@ Optimized for complex systems.
 
 ## 7. Future Roadmap
 
-1.  **Style Dictionary Compatibility**: Add an adapter to read `config.json` directly.
+1.  **Bun Runtime Integration**: Pivot from `ts-node` to `bun` for ultra-fast compilation.
 2.  **Plugin System**: Allow custom transforms (e.g., `saturate()`).
 3.  **Figma Sync**: Direct API integration to fetch variables.
+
+
+
+
+
+
+

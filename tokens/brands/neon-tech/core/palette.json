@@ -1,17 +1,9 @@
 {
   "color": {
-    "neon": {
-      "green": { "$value": "#39ff14", "$type": "color" },
-      "blue": { "$value": "#00f3ff", "$type": "color" },
-      "pink": { "$value": "#ff00ff", "$type": "color" }
-    },
-    "dark": {
-      "100": { "$value": "#1a1a1a", "$type": "color" },
-      "200": { "$value": "#0d0d0d", "$type": "color" }
+    "brand": {
+      "primary": "#00f3ff",
+      "secondary": "#7000ff",
+      "accent": "#ff00ff"
     }
-  },
-  "spacing": {
-    "base": { "$value": "4px", "$type": "dimension" },
-    "unit": { "$value": "1rem", "$type": "dimension" }
   }
 }

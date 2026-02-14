@@ -1,17 +1,19 @@
-# Synapse: Design Token Compiler
+# Synapse: Design Token Compiler (v1.0.0)
 
-Synapse is a developer-centric Design Token Orchestrator. It compiles platform-agnostic JSON tokens into production-ready CSS artifacts. It is designed to enforce strict architectural hierarchy (Shared -> Core -> Semantic -> Component) and supports modern workflows like **Tailwind CSS v4** out of the box.
+Synapse is a production-ready, high-performance Design Token Orchestrator built natively for the **Bun** runtime. It compiles platform-agnostic JSON tokens into optimized CSS artifacts, enforcing a strict architectural hierarchy (Shared -> Core -> Semantic -> Component) and supporting modern workflows like **Tailwind CSS v4** out of the box.
 
 ## 🚀 Quick Start
 
-**Zero-Config Mode:**
-Simply run the command in your project root. If you don't have a `tokens/` folder, Synapse will offer to scaffold one for you.
+**Interactive Mode:**
+Launch the **Interactive Dashboard** to browse detected brands and configure your build.
 
 ```bash
-npx synapse
-```
+# Using Bun (Recommended)
+bun build:tokens
 
-This launches the **Interactive Dashboard**, where you can browse detected brands and configure your build.
+# Or directly via the CLI
+synapse menu
+```
 
 ## ✍️ Defining Tokens
 
@@ -22,7 +24,7 @@ Explicit types and values. Best for long-term stability and tool interoperabilit
 ```json
 {
   "color": {
-    "primary": {
+    "primary": {`
       "$value": "#3b82f6",
       "$type": "color"
     }
@@ -44,7 +46,7 @@ Traditional format using `value` and `type` keys.
 ```
 
 ### 3. Implicit / Concise
-Just key-value pairs. Synapse infers the type (Color, Dimension, etc.) automatically.
+Just key-value pairs. Synapse infers the type (Color, Dimension, etc.) automatically via its **Enhanced Normalization** engine.
 ```json
 {
   "font": {
@@ -72,28 +74,33 @@ Reference other tokens using `{dot.notation}`.
 
 ## 🎛 Usage Strategies
 
-Synapse is flexible. Choose the strategy that matches your project's architecture.
+Synapse is built for scale, supporting multi-brand systems natively with concurrent build pipelines. Every build run automatically clears the `_generated/` directory to ensure artifacts are fresh.
 
 ### 1. The "Modern Stack" (Recommended)
 **Best for:** Projects using Tailwind CSS v4.
 **Goal:** Keep tokens organized while leveraging Tailwind's native variable detection.
 
 *   **Purpose:** `TailwindV4`
-*   **Structure:** `Detailed`
+*   **Structure:** `Single` (Automated Bundle)
 
 **Command:**
 ```bash
-npx synapse build --format tailwind --brands all
+synapse build --format tailwind --brands all
 ```
 
 **Output:**
-Generates a `theme.css` that imports `core.css` and `semantic.css`. It includes an `@theme` block that maps your tokens to Tailwind utilities (e.g., `--color-primary` maps to `--semantic-action-primary`).
+Generates a single `theme.css` per brand containing **everything**: Component variables, Primitives (Core), Semantic aliases, and the `@theme` block. No imports.
 
 ```css
 /* _generated/brands/neon-tech/theme.css */
-@import "../../components/index.css";
-@import "./core.css";
-@import "./semantic.css";
+:root {
+  /* COMPONENT SKELETON */
+  --component-button-bg: var(--semantic-action-primary);
+
+  /* SKIN */
+  --core-blue-500: #3b82f6;
+  --semantic-action-primary: var(--core-blue-500);
+}
 
 @theme {
   --color-primary: var(--semantic-action-primary);
@@ -112,15 +119,15 @@ Generates a `theme.css` that imports `core.css` and `semantic.css`. It includes 
 
 **Command:**
 ```bash
-npx synapse build --format css --brands all
+synapse build --format css --brands all
 ```
 
 **Output:**
-Generates an `index.css` acting as an aggregator. No `@theme` blocks, just pure standard CSS variables.
+Generates an `index.css` acting as an aggregator. Components are split into modular files (e.g., `button.css`) and tracked via a manifest.
 
 ```css
 /* _generated/brands/neon-tech/index.css */
-@import "../../components/index.css";
+@import "../../components/index.css"; /* Aggregator for modular components */
 @import "./core.css";
 @import "./semantic.css";
 ```
@@ -131,19 +138,17 @@ Generates an `index.css` acting as an aggregator. No `@theme` blocks, just pure 
 **Best for:** Small projects, CodePens, or simple integrations where file management is overhead.
 **Goal:** One file, all tokens.
 
-*   **Purpose:** `CSS` or `TailwindV4`
+*   **Purpose:** `CSS`
 *   **Structure:** `Single`
 
 **Command:**
 ```bash
 # Flatten everything into vars.css
-npx synapse build --format css --brands neon-tech
-# OR with Tailwind support
-npx synapse build --format tailwind --brands neon-tech
+synapse build --format css --brands neon-tech --structure single
 ```
 
 **Output:**
-A single `vars.css` file containing every variable from Core, Semantic, and Component tiers, plus the optional `@theme` block.
+A single `vars.css` file containing every variable from Core, Semantic, and Component tiers.
 
 ---
 
@@ -151,7 +156,13 @@ A single `vars.css` file containing every variable from Core, Semantic, and Comp
 
 For headless environments (GitHub Actions, Vercel), use strict flags to bypass the interactive menu.
 
-| Flag | Default | Description |
+| Command | Description |
+| :--- | :--- |
+| `synapse menu` | Launch the interactive TUI dashboard |
+| `synapse build` | Generate production-ready artifacts |
+| `synapse check` | Validate token hierarchy and rules |
+
+| Flag (for `build`) | Default | Description |
 | :--- | :--- | :--- |
 | `--brands <list>` | `all` | Comma-separated list of brands to build (e.g., `neon-tech,crimson-corp`) |
 | `-f, --format <type>` | `css` | **`css`** (Standard Variables) or **`tailwind`** (Tailwind v4 @theme) |
@@ -160,7 +171,7 @@ For headless environments (GitHub Actions, Vercel), use strict flags to bypass t
 
 **Example:**
 ```bash
-npx synapse build --brands neon-tech --format tailwind --color-format oklch --dimension-unit rem
+synapse build --brands neon-tech --format tailwind --color-format oklch --dimension-unit rem
 ```
 
 ## 📂 Directory Structure & Tiers
@@ -177,20 +188,32 @@ Synapse strictly determines a token's **Tier** (Shared, Core, Semantic, Componen
 ```
 /tokens
 ├── /shared
-│   ├── /core          # [Tier: Core] Primitives shared by all brands
-│   └── /semantic      # [Tier: Semantic] Shared semantic aliases
+│   ├── /core
+│   │   ├── base.json          # Shared primitives (neutrals, spacing)
+│   └── /semantic
+│       └── contract.json      # Shared interface/contract for semantic aliases
 ├── /brands
 │   ├── /neon-tech
-│   │   ├── /core      # [Tier: Core] Brand-specific primitives (colors.json)
-│   │   └── /semantic  # [Tier: Semantic] Brand overrides
-│   └── /...
-└── /components        # [Tier: Component] Component-level tokens (button.json)
+│   │   ├── /core              # Brand-specific primitives (palette.json)
+│   │   └── /semantic          # Brand implementation of the semantic contract
+│   ├── /crimson-corp
+│   │   └── ...
+│   └── /royal-bank
+│       └── ...
+└── /components                # [Tier: Component] Shared Component Skeleton
+    ├── button.json
+    ├── card.json
+    ├── input.json
+    ├── modal.json
+    └── badge.json
 ```
 
 **Hierarchy Rule:** A token in a specific tier cannot reference a token in a higher tier (e.g., *Core* cannot reference *Component*).
 
-## 🛠 Development Features
+## 🛠 Architecture & Performance
 
-*   **Architecture Enforcement**:
-    *   Synapse throws an error if a **Core** token tries to reference a **Component** token.
-    *   Visual stack traces help you debug circular dependencies.
+*   **Bun-Native Engine**: Migrated to the Bun runtime for ultra-fast compilation and concurrent brand processing.
+*   **Architecture Enforcement**: Synapse throws errors for hierarchy violations and circular dependencies.
+*   **Contract-First Resolution**: Component tokens maintain `var()` references to semantic variables instead of hard-coding resolved values.
+*   **Modular Components**: Generates individual CSS files per component (e.g., `button.css`, `card.css`) with an automated manifest.
+*   **Binary Compilation**: Ship as a standalone executable via `bun build --compile`.

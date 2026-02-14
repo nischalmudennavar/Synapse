@@ -2,13 +2,17 @@
   "component": {
     "button": {
       "primary": {
-        "background": { "$value": "{semantic.color.accent}" },
-        "text": { "$value": "{semantic.color.background}" },
-        "padding": { "$value": "12px 24px" }
+        "bg": "{semantic.color.primary.main}",
+        "text": "{semantic.color.primary.contrast}",
+        "radius": "{semantic.radius.base}",
+        "padding": "{spacing.4}"
       },
       "secondary": {
-        "border": { "$value": "1px solid {semantic.color.accent}" },
-        "text": { "$value": "{semantic.color.accent}" }
+        "bg": "transparent",
+        "border": "1px solid {semantic.color.secondary.main}",
+        "text": "{semantic.color.secondary.main}",
+        "radius": "{semantic.radius.base}",
+        "padding": "{spacing.4}"
       }
     }
   }

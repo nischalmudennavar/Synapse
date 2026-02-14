@@ -1,9 +1,0 @@
-{
-  "semantic": {
-    "color": {
-      "focus": "{color.blue.500}",
-      "error": "#ef4444",
-      "success": "#22c55e"
-    }
-  }
-}

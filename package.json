@@ -1,28 +1,34 @@
 {
-  "name": "synapse---token-compiler",
+  "name": "synapse",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Design Token Orchestrator",
+  "main": "src/cli/index.ts",
+  "type": "module",
   "scripts": {
-    "start": "ts-node src/cli/index.ts",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "bun run src/cli/index.ts",
+    "build:tokens": "bun run src/cli/index.ts menu",
+    "build:binary": "bun build ./src/cli/index.ts --compile --outfile synapse",
+    "test": "bun test"
   },
-  "keywords": [],
+  "keywords": [
+    "design-tokens",
+    "css",
+    "compiler",
+    "tailwind"
+  ],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "@clack/prompts": "^1.0.0",
     "commander": "^14.0.3",
     "culori": "^4.0.2",
     "fs-extra": "^11.3.3",
     "picocolors": "^1.1.1",
-    "ts-node": "^10.9.2",
     "typescript": "^5.9.3",
     "zod": "^4.3.6"
   },
   "devDependencies": {
     "@types/fs-extra": "^11.0.4",
-    "@types/node": "^25.2.0"
+    "bun-types": "latest"
   }
 }

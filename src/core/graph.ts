@@ -199,6 +199,11 @@ export class DependencyGraph {
 
     // Calculate in-degrees based on edges
     for (const [dependency, dependents] of this.adjacencyList.entries()) {
+      // ONLY count dependencies that are actually in the current set of tokens.
+      // External aliases (e.g. semantic tokens referenced by shared components)
+      // should not block the sorting of the current graph.
+      if (!nodes.has(dependency)) continue;
+
       for (const dependent of dependents) {
         if (nodes.has(dependent)) {
            inDegree.set(dependent, (inDegree.get(dependent) || 0) + 1);
