@@ -176,10 +176,10 @@ synapse build --brands neon-tech --format tailwind --color-format oklch --dimens
 
 ## 📂 Directory Structure & Tiers
 
-Synapse strictly determines a token's **Tier** (Shared, Core, Semantic, Component) based on the file's location within `tokens/`. This structure is critical for architecture enforcement.
+Synapse strictly determines a token's **Tier** (Core, Semantic, Component) based on the file's location within `tokens/`. The `base` directory serves as the system's DNA (Fallbacks/Defaults), while `brands` contains overrides.
 
 **Rules:**
-1.  **Shared**: Default tier if not matched.
+1.  **Base**: The default brand/foundation.
 2.  **Core**: File path contains `core`. (Rank 1)
 3.  **Semantic**: File path contains `semantic`. (Rank 2)
 4.  **Component**: File path contains `component`. (Rank 3)
@@ -187,11 +187,14 @@ Synapse strictly determines a token's **Tier** (Shared, Core, Semantic, Componen
 
 ```
 /tokens
-├── /shared
+├── /base                      # System DNA (Default Brand)
 │   ├── /core
 │   │   ├── base.json          # Shared primitives (neutrals, spacing)
-│   └── /semantic
-│       └── contract.json      # Shared interface/contract for semantic aliases
+│   ├── /semantic
+│   │   └── contract.json      # Shared interface/contract for semantic aliases
+│   └── /components            # Shared Component Skeleton
+│       ├── button.json
+│       └── ...
 ├── /brands
 │   ├── /neon-tech
 │   │   ├── /core              # Brand-specific primitives (palette.json)
@@ -200,15 +203,9 @@ Synapse strictly determines a token's **Tier** (Shared, Core, Semantic, Componen
 │   │   └── ...
 │   └── /royal-bank
 │       └── ...
-└── /components                # [Tier: Component] Shared Component Skeleton
-    ├── button.json
-    ├── card.json
-    ├── input.json
-    ├── modal.json
-    └── badge.json
 ```
 
-**Hierarchy Rule:** A token in a specific tier cannot reference a token in a higher tier (e.g., *Core* cannot reference *Component*).
+**Hierarchy Rule:** A token in a specific tier cannot reference a token in a higher tier (e.g., *Core* cannot reference *Component*). **Inheritance Rule:** Brand tokens override Base tokens if they share the same ID.
 
 ## 🛠 Architecture & Performance
 

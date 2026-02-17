@@ -51,6 +51,40 @@ import { SynapseToken, TokenType, Tier } from './types';
 import { inferType } from './infer';
 
 /**
+ * Infers the Brand and Tier from a file path.
+ * Supports the "Base" inheritance model.
+ * 
+ * @param path - Relative file path (e.g., "tokens/base/core/color.json")
+ * @returns Object containing inferred brand and tier.
+ */
+export function inferContextFromPath(path: string): { brand: string; tier: Tier } {
+  const parts = path.split(/[\/\\]/); // Split by / or \
+  
+  // Default fallback
+  let brand = 'base';
+  let tier: Tier = 'core';
+
+  // 1. Detect Brand
+  if (parts.includes('brands')) {
+    const brandIndex = parts.indexOf('brands');
+    if (parts[brandIndex + 1]) {
+      brand = parts[brandIndex + 1];
+    }
+  }
+
+  // 2. Detect Tier
+  if (parts.includes('core')) {
+    tier = 'core';
+  } else if (parts.includes('semantic')) {
+    tier = 'semantic';
+  } else if (parts.includes('components') || parts.includes('component')) {
+    tier = 'component';
+  }
+
+  return { brand, tier };
+}
+
+/**
  * Generates a normalized CSS variable name from the path.
  * Converts path segments to kebab-case.
  *
@@ -71,14 +105,15 @@ function generateName(path: string[]): string {
  * @param raw - The raw JSON object or primitive value.
  * @param parentPath - The path accumulated so far (for recursion).
  * @param forcedTier - The architectural tier to assign to discovered tokens.
+ * @param brand - The brand this token belongs to.
  * @returns An array of normalized SynapseToken objects.
  *
  * @example
  * ```ts
- * const tokens = normalizeTokens(jsonContent, [], 'core');
+ * const tokens = normalizeTokens(jsonContent, [], 'core', 'neon-tech');
  * ```
  */
-export function normalizeTokens(raw: any, parentPath: string[] = [], forcedTier?: Tier): SynapseToken[] {
+export function normalizeTokens(raw: any, parentPath: string[] = [], forcedTier?: Tier, brand: string = 'base'): SynapseToken[] {
   let tokens: SynapseToken[] = [];
 
   if (!raw || typeof raw !== 'object') {
@@ -114,6 +149,7 @@ export function normalizeTokens(raw: any, parentPath: string[] = [], forcedTier?
       type: resolvedType,
       tier: forcedTier || 'core',
       isSource: true,
+      brand, // Assign brand
       modes: raw.$extensions?.mode || raw.modes || undefined 
     };
 
@@ -142,10 +178,11 @@ export function normalizeTokens(raw: any, parentPath: string[] = [], forcedTier?
         path: currentPath,
         type: resolvedType,
         tier: forcedTier || 'core',
-        isSource: true
+        isSource: true,
+        brand // Assign brand
       });
     } else {
-      tokens = tokens.concat(normalizeTokens(value, currentPath, forcedTier));
+      tokens = tokens.concat(normalizeTokens(value, currentPath, forcedTier, brand));
     }
   }
 

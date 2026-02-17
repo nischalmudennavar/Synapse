@@ -15,6 +15,7 @@
 import { readdir } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import type { Tier } from "../core/types";
+import { inferContextFromPath } from "../core/normalizer";
 
 /**
  * Represents a normalized token file structure ready for ingestion.
@@ -67,30 +68,9 @@ export async function readLocalTokens(dir: string = "tokens"): Promise<TokenFile
     const file = Bun.file(filePath);
     const content = await file.json();
     const relativePath = relative(dir, filePath);
-    const parts = relativePath.split(sep);
-
-    let brand = "shared";
-    let tier: Tier = "shared";
-
-    // Brand Detection: tokens/brands/{brandName}/...
-    if (parts[0] === "brands" && parts.length > 1) {
-      brand = parts[1];
-    }
-
-    // Tier Detection (Strict Folder-Based Inference)
-    if (parts.includes("core")) {
-      tier = "core";
-    } else if (parts.includes("semantic")) {
-      tier = "semantic";
-    } else if (parts.includes("components") || parts.includes("component")) {
-      tier = "component";
-    } else if (parts.includes("global") || parts.includes("shared")) {
-      tier = "shared";
-    } else {
-      // Default to core with a runtime warning if hierarchy is ambiguous
-      tier = "core";
-      console.warn(`[Synapse] Warning: Ambiguous tier for '${relativePath}'. Defaulting to 'core'.`);
-    }
+    
+    // Use the central inference logic from normalizer
+    const { brand, tier } = inferContextFromPath(relativePath);
 
     return { source: relativePath, content, brand, tier };
   };

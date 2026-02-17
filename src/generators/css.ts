@@ -38,10 +38,9 @@ export interface CSSBuildOptions {
 
 /** 
  * Sort order for architectural tiers in output artifacts.
- * Shared (0) -> Core (1) -> Semantic (2) -> Component (3)
+ * Core (1) -> Semantic (2) -> Component (3)
  */
 const TIER_ORDER: Record<Tier, number> = {
-  shared: 0,
   core: 1,
   semantic: 2,
   component: 3,
@@ -192,7 +191,7 @@ async function generateDetailed(tokens: SynapseToken[], options: CSSBuildOptions
 
   // A. Write Core & Semantic files (Standard CSS)
   for (const tier of tiers) {
-    const tierTokens = tokens.filter((t) => t.tier === tier || (tier === "core" && t.tier === "shared"));
+    const tierTokens = tokens.filter((t) => t.tier === tier);
     if (tierTokens.length === 0) continue;
 
     const lines = [":root {"];
@@ -216,7 +215,7 @@ async function generateDetailed(tokens: SynapseToken[], options: CSSBuildOptions
     aggregatorLines.push(...componentImports);
   }
 
-  if (tokens.some(t => t.tier === 'core' || t.tier === 'shared')) aggregatorLines.push("@import \"./core.css\";");
+  if (tokens.some(t => t.tier === 'core')) aggregatorLines.push("@import \"./core.css\";");
   if (tokens.some(t => t.tier === 'semantic')) aggregatorLines.push("@import \"./semantic.css\";");
 
   if (options.purpose === "tailwind") {
@@ -257,7 +256,7 @@ async function generateSingle(tokens: SynapseToken[], options: CSSBuildOptions):
   if (options.purpose === "tailwind") {
     lines.push("\n@theme {");
     tokens.forEach((t) => {
-      if (t.tier === "core" || t.tier === "semantic" || t.tier === "shared") {
+      if (t.tier === "core" || t.tier === "semantic") {
         lines.push(`  ${getTailwindName(t)}: var(${t.name});`);
       }
     });

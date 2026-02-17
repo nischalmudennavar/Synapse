@@ -50,7 +50,9 @@ export async function runInit(): Promise<void> {
   const s = p.spinner();
   s.start("Initializing Synapse...");
 
-  await mkdir("tokens/shared", { recursive: true });
+  await mkdir("tokens/base/core", { recursive: true });
+  await mkdir("tokens/base/semantic", { recursive: true });
+  await mkdir("tokens/base/components", { recursive: true });
   await mkdir("tokens/brands", { recursive: true });
 
   const sampleToken = {
@@ -62,7 +64,7 @@ export async function runInit(): Promise<void> {
     },
   };
 
-  await Bun.write("tokens/shared/colors.json", JSON.stringify(sampleToken, null, 2));
+  await Bun.write("tokens/base/core/colors.json", JSON.stringify(sampleToken, null, 2));
 
   s.stop("Synapse Initialized.");
   logger.success("Created tokens/ directory with sample data.");
@@ -97,23 +99,27 @@ export async function runBuild(
     const allFiles = await readLocalTokens("tokens");
     logger.done("Core", `Parsed ${allFiles.length} files.`);
 
-    const globalUnresolved = allFiles.filter((f) => f.brand === "shared" || f.tier === "component");
+    // Identify Base (Foundation) Files
+    const baseFiles = allFiles.filter((f) => f.brand === "base");
 
     // Validation pass
     allFiles.forEach((file) => {
-      const tokens = normalizeTokens(file.content, [], file.tier);
+      // Pass brand context to normalizer
+      const tokens = normalizeTokens(file.content, [], file.tier, file.brand);
       tokens.forEach((t) => validateToken(t));
     });
 
     const isTailwind = format === "tailwind";
 
     // --- Step 2: Component Pipeline (Structural CSS) ---
+    // Generates the shared skeleton from the 'base' brand components.
     // For Tailwind, we skip standalone component generation as they are bundled per brand.
     if (!isTailwind) {
-      logger.step("Graph", "Building Shared Components...");
+      logger.step("Graph", "Building Base Components...");
       const globalGraph = new DependencyGraph();
-      globalUnresolved.forEach((file) => {
-        const tokens = normalizeTokens(file.content, [], file.tier);
+      
+      baseFiles.forEach((file) => {
+        const tokens = normalizeTokens(file.content, [], file.tier, file.brand);
         tokens.forEach((t) => globalGraph.addToken(deepClone(t)));
       });
 
@@ -149,18 +155,22 @@ export async function runBuild(
       logger.step("Brand", `Building ${brand}...`);
       const brandGraph = new DependencyGraph();
 
-      // Load Foundation
-      globalUnresolved.forEach((file) => {
-        const tokens = normalizeTokens(file.content, [], file.tier);
-        tokens.forEach((t) => brandGraph.addToken(deepClone(t)));
-      });
+      // 1. Normalize Base Tokens
+      const baseTokens = baseFiles.flatMap(file => 
+        normalizeTokens(file.content, [], file.tier, file.brand)
+      );
 
-      // Load Brand Specifics
+      // 2. Normalize Brand Tokens
       const brandFiles = allFiles.filter((f) => f.brand === brand);
-      brandFiles.forEach((file) => {
-        const tokens = normalizeTokens(file.content, [], file.tier);
-        tokens.forEach((t) => brandGraph.addToken(deepClone(t)));
-      });
+      const brandTokens = brandFiles.flatMap(file => 
+        normalizeTokens(file.content, [], file.tier, file.brand)
+      );
+
+      // 3. Merge: Brand overrides Base
+      const mergedTokens = DependencyGraph.mergeTokens(baseTokens, brandTokens);
+
+      // 4. Populate Graph
+      mergedTokens.forEach(t => brandGraph.addToken(deepClone(t)));
 
       brandGraph.detectCycles();
       const brandResolved = brandGraph.resolve();
@@ -177,7 +187,9 @@ export async function runBuild(
         finalStructure = 'single';
         finalFilename = 'theme.css';
       } else {
-        finalTokens = brandResolved.filter((t) => t.tier === "core" || t.tier === "semantic" || t.tier === "shared");
+        // Filter out components (they are in the shared skeleton)
+        // Keep Core and Semantic. Also keep 'base' brand tokens if they are core/semantic (defaults).
+        finalTokens = brandResolved.filter((t) => t.tier === "core" || t.tier === "semantic");
       }
 
       const brandOutputDir = join(outputDir, "brands", brand);

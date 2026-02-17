@@ -64,7 +64,7 @@ export const TokenTypeEnum = z.enum([
  * Enumeration of architectural tiers for tokens.
  * Enforces the strict hierarchy: Shared -> Core -> Semantic -> Component.
  */
-export const TierEnum = z.enum(['shared', 'core', 'semantic', 'component']);
+export const TierEnum = z.enum(['core', 'semantic', 'component']);
 
 /**
  * Zod schema for validating a SynapseToken.
